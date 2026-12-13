@@ -1,0 +1,3 @@
+# 改行コードを LF にそろえる（Windows の編集で CRLF が混ざらないように）
+* text=auto eol=lf
+*.png binary

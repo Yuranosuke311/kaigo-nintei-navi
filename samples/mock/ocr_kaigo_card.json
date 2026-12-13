@@ -1,0 +1,13 @@
+{
+  "photo_label": "介護保険被保険者証",
+  "note": "",
+  "items": [
+    {"key": "insured_number", "value": "0000123456", "quote": "番号 0000123456"},
+    {"key": "subject_name", "value": "山田 ハナ", "quote": "氏名 山田 ハナ"},
+    {"key": "subject_kana", "value": "ヤマダ ハナ", "quote": "フリガナ ヤマダ ハナ"},
+    {"key": "birthdate", "value": "1945-04-03", "quote": "昭和20年4月3日"},
+    {"key": "sex", "value": "女", "quote": "性別 女"},
+    {"key": "address", "value": "架空県みどり市さくら町1丁目2番3号", "quote": "架空県みどり市さくら町1丁目2番3号"},
+    {"key": "insurer", "value": "みどり市", "quote": "保険者番号 999999 みどり市"}
+  ]
+}

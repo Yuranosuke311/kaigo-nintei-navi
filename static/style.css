@@ -1,0 +1,187 @@
+/* アプリ固有のレイアウトだけを書く。色・文字・角丸は m3.css / m3-colors-kaigo.css のトークンを使う。 */
+
+[hidden] { display: none !important; }
+
+.app-bar-icon { color: var(--md-sys-color-primary); }
+.mode-tag:empty { display: none; }
+
+.notice { display: flex; gap: var(--space-2); align-items: flex-start; }
+.notice .material-symbols-outlined { font-size: 20px; color: var(--md-sys-color-tertiary); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (min-width: 840px) {
+  .layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+
+.md-card__header .progress-label { margin-left: auto; }
+
+/* ---------- 聞き取り ---------- */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 320px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-bottom: var(--space-3);
+}
+.msg {
+  max-width: 88%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--md-sys-shape-corner-large);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0.25px;
+  white-space: pre-wrap;
+}
+.msg.ai {
+  align-self: flex-start;
+  border-top-left-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-surface-container-high);
+}
+.msg.ai.question {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font: var(--md-sys-typescale-body-large);
+  letter-spacing: 0.5px;
+}
+.msg.ai.guard {
+  display: flex;
+  gap: var(--space-2);
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+.msg.ai.guard .material-symbols-outlined { font-size: 20px; }
+.msg.user {
+  align-self: flex-end;
+  border-top-right-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+.msg.user img { max-width: 200px; border-radius: var(--md-sys-shape-corner-small); }
+
+/* 発話から下書きに入れた項目 */
+.extracted { align-self: stretch; }
+.extracted-title { display: flex; align-items: center; gap: var(--space-2); color: var(--md-sys-color-primary); }
+.extracted-title .material-symbols-outlined { font-size: 18px; }
+.extracted .md-list, .ocr .md-list { padding: var(--space-1) 0; }
+.compact-item { min-height: 0; padding: var(--space-2) 0; align-items: flex-start; gap: var(--space-3); }
+.compact-item .md-evidence { margin-top: var(--space-1); }
+
+/* 写真の読み取り結果 */
+.ocr { align-self: stretch; }
+.ocr-body { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
+@media (min-width: 600px) { .ocr-body { grid-template-columns: 160px 1fr; } }
+.ocr-body img { width: 100%; max-width: 240px; border-radius: var(--md-sys-shape-corner-small); border: 1px solid var(--md-sys-color-outline-variant); }
+.ocr-note { display: flex; gap: var(--space-2); align-items: center; color: var(--md-sys-color-on-surface-variant); }
+.ocr-note .material-symbols-outlined { font-size: 18px; color: var(--md-sys-color-tertiary); }
+input[type="checkbox"] { accent-color: var(--md-sys-color-primary); width: 18px; height: 18px; margin: var(--space-1) 0 0; flex: none; }
+
+/* 入力 */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+.input-row { display: flex; gap: var(--space-2); align-items: flex-end; }
+.input-row .md-field { flex: 1; }
+.input-row textarea.md-field__input { min-height: 72px; }
+.mic-btn.is-listening { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.photo-input .md-card__header { margin-bottom: 0; }
+.photo-input .md-card__header .material-symbols-outlined { color: var(--md-sys-color-primary); }
+
+/* ---------- 下書き（途中経過） ---------- */
+.draft-panel { display: flex; flex-direction: column; gap: var(--space-3); }
+.draft-panel .md-card__header { margin-bottom: 0; }
+.live-draft { max-height: 56vh; overflow-y: auto; }
+.live-section h3 {
+  font: var(--md-sys-typescale-title-small);
+  letter-spacing: 0.1px;
+  color: var(--md-sys-color-primary);
+  margin: var(--space-3) 0 var(--space-1);
+}
+.live-row {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  font: var(--md-sys-typescale-body-medium);
+  letter-spacing: 0.25px;
+}
+.live-row .label { color: var(--md-sys-color-on-surface-variant); }
+.live-row .value { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.live-row.fresh { animation: fresh 1.6s var(--md-sys-motion-easing-standard); }
+@keyframes fresh {
+  from { background: var(--md-sys-color-primary-container); }
+  to { background: transparent; }
+}
+.plan-btn { width: 100%; min-height: 48px; white-space: normal; }
+
+/* ---------- 結果 ---------- */
+.result { padding-top: var(--space-5); border-top: 1px solid var(--md-sys-color-outline-variant); }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
+.section-head:first-child { margin-top: 0; }
+
+.draft-section h3 { font: var(--md-sys-typescale-title-medium); letter-spacing: 0.15px; margin-bottom: var(--space-1); }
+.draft-section .md-list { padding: 0; }
+.draft-item { align-items: flex-start; padding-left: 0; padding-right: 0; }
+.draft-item .md-list-item__body { display: grid; gap: var(--space-1); }
+.draft-item .field-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.draft-item .md-field__input { min-height: 40px; padding: var(--space-2) var(--space-3); }
+.draft-item .md-field__input:focus { padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
+.draft-item .md-field__input:disabled { color: var(--md-sys-color-on-surface-variant); border-style: dashed; }
+.confirm-btn[aria-pressed="true"] { color: var(--md-sys-color-primary); }
+.confirm-btn[aria-pressed="true"] .material-symbols-outlined { font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+
+.steps { padding: 0; }
+.step-item { align-items: flex-start; padding-left: 0; padding-right: 0; }
+.step-item.is-done .md-list-item__headline { text-decoration: line-through; color: var(--md-sys-color-on-surface-variant); }
+.step-item .md-list-item__body { display: grid; gap: var(--space-1); }
+.step-item ul { margin: 0; padding-left: 1.2em; font: var(--md-sys-typescale-body-medium); letter-spacing: 0.25px; }
+.step-item .md-btn--text { align-self: flex-start; justify-self: start; }
+
+.events { padding: 0; }
+.events .md-list-item { padding-left: 0; padding-right: 0; }
+
+.json-view pre {
+  overflow-x: auto;
+  max-height: 320px;
+  padding: var(--space-3);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+.json-view summary { cursor: pointer; color: var(--md-sys-color-primary); }
+
+.site-footer { padding-top: var(--space-5); }
+
+@media print {
+  .md-top-app-bar, .notice, .layout, #print-btn, #ics-btn, .json-view, .confirm-btn, .step-item .md-btn--text, .events a, .site-footer { display: none !important; }
+  .result { border: 0; padding: 0; }
+  .draft-item .md-field__input { border: 0; padding: 0; min-height: 0; }
+}
+
+/* 上部アプリバー（64px）の下に見出しが隠れないようにする */
+#result, .section-head { scroll-margin-top: 72px; }
+
+/* スマホ幅ではタイトルを優先し、モード表示は隠す */
+@media (max-width: 599px) {
+  .mode-tag { display: none; }
+}
+
+/* 初めて見る人向けの「このデモの見方」 */
+.demo-guide { padding: var(--space-3) var(--space-4); }
+.demo-guide summary { cursor: pointer; list-style: none; padding: 0; }
+.demo-guide summary::-webkit-details-marker { display: none; }
+.demo-guide summary::after { content: "expand_more"; font-family: "Material Symbols Outlined"; margin-left: auto; font-size: 24px; }
+.demo-guide[open] summary::after { content: "expand_less"; }
+.demo-guide__list { margin: var(--space-2) 0 0; padding-left: 1.4em; display: grid; gap: var(--space-1); }
+.demo-guide__note { margin: var(--space-2) 0 0; }
+@media print { .demo-guide { display: none !important; } }

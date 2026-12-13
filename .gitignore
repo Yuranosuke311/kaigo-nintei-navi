@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+*.ics
+.env.*
+!.env.example
+venv/
+*.pyc
+node_modules/
+.DS_Store
+.claude/
+dist/
+.cache/
+.wrangler/

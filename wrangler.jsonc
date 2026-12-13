@@ -1,0 +1,9 @@
+// 公開デモ（静的サイト）を Cloudflare Workers の静的アセットとして置く設定。
+// 先に `.venv/Scripts/python.exe scripts/build_static.py` で dist/ を作る。
+{
+  "name": "kaigo-nintei-navi",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}

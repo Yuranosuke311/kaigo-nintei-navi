@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>要介護認定 申請準備ナビ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0">
+  <link rel="stylesheet" href="/static/m3-colors-kaigo.css">
+  <link rel="stylesheet" href="/static/m3.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="md-top-app-bar" id="app-bar">
+    <span class="md-icon-btn app-bar-icon" aria-hidden="true">
+      <span class="material-symbols-outlined">assignment</span>
+    </span>
+    <h1 class="md-top-app-bar__title">要介護認定 申請準備ナビ</h1>
+    <span id="mode-tag" class="mode-tag"></span>
+    <button id="about-btn" class="md-icon-btn md-state" type="button" aria-label="このナビについて">
+      <span class="material-symbols-outlined">info</span>
+    </button>
+  </header>
+
+  <main class="md-page md-stack">
+    <p class="notice md-body-medium md-on-surface-variant">
+      <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+      <span>親が倒れた家族が、介護の入口で、要介護認定の申請書の28項目を聞き取りでそろえるナビです。要介護度の判定やサービスの助言はしません。申請の送信もしません。</span>
+    </p>
+
+    <details class="md-card md-card--filled demo-guide" open>
+      <summary class="md-card__header">
+        <span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span>
+        <span class="md-card__title">このデモの見方（約2分）</span>
+      </summary>
+      <ol class="md-body-medium demo-guide__list">
+        <li><strong>自由に話してみる</strong>：例文と違う状況でもかまいません（例：「父が昨日、脳梗塞で倒れて、さくら総合病院に入院しました」）。読めたところだけ根拠付きで下書きに入り、読めなければそう答えます。</li>
+        <li><strong>判定を聞いてみる</strong>：「要介護いくつになりそう？」と送ると、答えずに相談先を案内します。</li>
+        <li><strong>書類は架空のサンプル写真で</strong>：介護保険被保険者証と診察券を、サンプル画像で読み取れます。</li>
+      </ol>
+      <p class="md-body-small md-on-surface-variant demo-guide__note">
+        デモでは Gemini を呼ばず、決まったルールで話を読み取ります（本番は Gemini が読み取ります）。
+        <span id="demo-local" hidden>入力も写真も、このブラウザの外には送りません。</span>
+      </p>
+    </details>
+
+    <div class="layout">
+      <section class="md-card md-card--outlined chat-panel" aria-label="聞き取り">
+        <div class="md-card__header">
+          <span class="material-symbols-outlined md-on-surface-variant" aria-hidden="true">forum</span>
+          <h2 class="md-card__title">聞き取り</h2>
+        </div>
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <div id="busy" class="md-progress-linear md-progress-linear--indeterminate" hidden><span></span></div>
+        <div id="controls" class="controls"></div>
+      </section>
+
+      <aside class="md-card md-card--outlined draft-panel" aria-label="申請書の下書き（途中経過）">
+        <div class="md-card__header">
+          <span class="material-symbols-outlined md-on-surface-variant" aria-hidden="true">description</span>
+          <h2 class="md-card__title">申請書の下書き</h2>
+          <span id="progress" class="md-label-medium md-on-surface-variant progress-label"></span>
+        </div>
+        <div class="md-progress-linear"><span id="progress-fill"></span></div>
+        <div id="live-draft" class="live-draft"></div>
+        <button id="plan-btn" class="md-btn md-btn--filled md-state plan-btn" type="button" disabled>
+          <span class="material-symbols-outlined">edit_document</span>申請書の下書きと次にやることを作る
+        </button>
+        <p class="md-body-small md-on-surface-variant">項目がそろうと押せます。途中でも「あとで確認する」で先に進めます。</p>
+      </aside>
+    </div>
+
+    <section id="result" class="result md-stack" hidden aria-label="作成した下書きと次にやること">
+      <div class="section-head">
+        <h2 class="md-headline-small">申請書の下書き</h2>
+        <button id="print-btn" class="md-btn md-btn--outlined md-state" type="button">
+          <span class="material-symbols-outlined">print</span>印刷する
+        </button>
+      </div>
+      <p class="md-body-medium md-on-surface-variant">
+        内容を確かめて、合っている項目は右のボタンで確認済みにしてください。直したいところは、そのまま書き換えられます。自治体の申請書の様式に書き写して使います。
+      </p>
+      <div id="draft-full" class="md-stack"></div>
+
+      <div class="section-head">
+        <h2 class="md-headline-small">次にやること</h2>
+      </div>
+      <ol id="steps" class="md-list steps"></ol>
+
+      <div class="section-head">
+        <h2 class="md-headline-small">カレンダーに入れる予定</h2>
+        <button id="ics-btn" class="md-btn md-btn--tonal md-state" type="button">
+          <span class="material-symbols-outlined">download</span>.ics をまとめて保存
+        </button>
+      </div>
+      <p class="md-body-medium md-on-surface-variant">日付は目安です（土日は避け、祝日は考えていません）。予定の文面には氏名や番号を入れていません。</p>
+      <ul id="events" class="md-list events"></ul>
+      <details class="json-view">
+        <summary class="md-label-large">登録用データ（JSON）</summary>
+        <pre id="events-json" class="md-body-small"></pre>
+      </details>
+    </section>
+
+    <footer class="md-body-small md-on-surface-variant site-footer">
+      デモ用の架空のデータだけを使っています。個人で作った試作（PoC）
+    </footer>
+  </main>
+
+  <dialog id="about" class="md-dialog">
+    <h2 class="md-dialog__headline">このナビについて</h2>
+    <div class="md-stack md-body-medium">
+      <p>家族の話と書類の写真から、要介護認定の申請書に書く項目をそろえ、下書きと次にやることを作ります。</p>
+      <p>Gemini が担うのは、話と写真から項目を読み取ることだけです。次に聞く質問や日程の目安は、決まったルールで出します。</p>
+      <p>要介護度の判定は市区町村が行います。サービスの相談は、お住まいの地域の地域包括支援センターで受けられます。</p>
+    </div>
+    <form method="dialog" class="md-dialog__actions">
+      <button class="md-btn md-btn--text md-state">閉じる</button>
+    </form>
+  </dialog>
+
+  <div id="snackbar" class="md-snackbar" role="status" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
