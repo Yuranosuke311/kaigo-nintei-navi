@@ -16,7 +16,8 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from app.config import SAMPLES_DIR, Settings
-from app.rule_extractor import extract_by_rules
+from app.prompts import CHAT_SYSTEM, PHOTO_SYSTEM, SUBJECT_CALLED, date_table, fields_spec
+from app.rule_extractor import complete_relation, extract_by_rules
 from app.schema import FIELD_BY_KEY, SLOT_BY_ID, Extracted, SlotDef
 
 MOCK_DIR = SAMPLES_DIR / "mock"
@@ -59,34 +60,6 @@ def _load_mock(name: str, today: date) -> ExtractionResult:
     return ExtractionResult.model_validate(json.loads(raw))
 
 
-def _fields_spec(keys: tuple[str, ...] | list[str]) -> str:
-    """プロンプトに入れる項目一覧を作る。"""
-    return "\n".join(f"- {k}: {FIELD_BY_KEY[k].label}（{FIELD_BY_KEY[k].section}）" for k in keys)
-
-
-_CHAT_SYSTEM = """\
-あなたは、要介護認定の申請書を家族が下書きするのを手伝う聞き取り係です。
-仕事は、家族の発話から申請書の項目に当てはまる情報を取り出すことだけです。
-
-守ること:
-- 発話にはっきり出てきた情報だけを取り出す。推測で埋めない。わからない項目は items に入れない
-- quote には、根拠になった発話の一部をそのまま入れる
-- 日付は今日（{today}）を基準に YYYY-MM-DD に直す。「4週間後」などは計算してよい
-- applicant_relation は「申請者から見た本人との関係」ではなく「本人から見た申請者」で書く（例：母の申請を子がする → 子）
-- 要介護度の見込み、使うべきサービス、病状の評価は絶対に言わない
-- reply は家族の話を受け止める1〜2文。質問はしない（次の質問は別の仕組みが出す）
-"""
-
-_PHOTO_SYSTEM = """\
-あなたは、書類の写真から申請書の項目を写し取る係です。
-- 写真に印字・手書きされている文字だけを使う。読めない・写っていない項目は items に入れない
-- quote には、写真の中の文字をそのまま入れる
-- 日付は YYYY-MM-DD に直す（和暦は西暦に直す）
-- photo_label には書類の種類（例：介護保険被保険者証、診察券）を入れる
-- 写真が申請に関係ない書類なら items を空にし、note にその旨を書く
-"""
-
-
 def _call_gemini(settings: Settings, contents: list[Any], system: str) -> ExtractionResult:
     """Gemini を呼んで構造化出力を受け取る。
 
@@ -107,7 +80,9 @@ def _call_gemini(settings: Settings, contents: list[Any], system: str) -> Extrac
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=settings.api_key)
+    # 混雑（503 など）は短い間隔でやり直す。429（上限超過）は待っても直らないので対象にしない
+    retry = types.HttpRetryOptions(attempts=3, initial_delay=1, http_status_codes=[500, 502, 503, 504])
+    client = genai.Client(api_key=settings.api_key, http_options=types.HttpOptions(retry_options=retry))
     try:
         resp = client.models.generate_content(
             model=settings.model,
@@ -117,7 +92,7 @@ def _call_gemini(settings: Settings, contents: list[Any], system: str) -> Extrac
                 response_mime_type="application/json",
                 response_schema=ExtractionResult,
                 temperature=0.1,
-                thinking_config=types.ThinkingConfig(thinking_budget=0),
+                thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL),
             ),
         )
     except Exception as exc:  # SDK の例外の型が多いため、まとめて包む
@@ -151,10 +126,13 @@ def extract_from_message(settings: Settings, slot: SlotDef, message: str, today:
     prompt = (
         f"いまの質問: {slot.question}\n"
         f"特に埋めたい項目: {', '.join(slot.fills)}\n\n"
-        f"取り出してよい項目:\n{_fields_spec(keys)}\n\n"
+        f"取り出してよい項目:\n{fields_spec(keys)}\n"
+        f"- {SUBJECT_CALLED}: 本人の呼び方（母・父・義母・祖父・夫・妻など）\n\n"
+        f"日付の表:\n{date_table(today)}\n\n"
         f"家族の発話:\n「{message}」"
     )
-    return _call_gemini(settings, [prompt], _CHAT_SYSTEM.format(today=today.isoformat()))
+    result = _call_gemini(settings, [prompt], CHAT_SYSTEM)
+    return result.model_copy(update={"items": complete_relation(result.items, message)})
 
 
 def extract_from_photo(
@@ -191,8 +169,8 @@ def extract_from_photo(
     keys = [k for k in FIELD_BY_KEY if k != "my_number"]
     target = ", ".join(slot.fills) if slot else "なし"
     prompt = (
-        f"特に読み取りたい項目: {target}\n\n読み取ってよい項目:\n{_fields_spec(keys)}\n\n"
+        f"今日: {today.isoformat()}\n特に読み取りたい項目: {target}\n\n読み取ってよい項目:\n{fields_spec(keys)}\n\n"
         "診察券の場合、医療機関名・診療科・所在地・電話番号・最後の受診日を読む。"
     )
     contents = [types.Part.from_bytes(data=image, mime_type=mime_type), prompt]
-    return _call_gemini(settings, contents, _PHOTO_SYSTEM)
+    return _call_gemini(settings, contents, PHOTO_SYSTEM)

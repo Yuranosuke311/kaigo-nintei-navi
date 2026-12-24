@@ -44,6 +44,6 @@ def load_settings() -> Settings:
         mode = "mock"
     return Settings(
         mode=mode,
-        model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         api_key=os.getenv("GEMINI_API_KEY") or None,
     )
