@@ -33,6 +33,7 @@ PY_MODULES = (
     "config.py",
     "schema.py",
     "navigator.py",
+    "prompts.py",
     "rule_extractor.py",
     "extractor.py",
     "planner.py",

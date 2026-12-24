@@ -200,6 +200,29 @@ def _relative(today: date, m: re.Match[str], future: bool) -> date | None:
     return today + timedelta(days=sign * days)
 
 
+def complete_relation(items: list[Extracted], message: str) -> list[Extracted]:
+    """Gemini が返した本人の呼び方を確かめ、抜けた「本人との関係」を対応表で補う。
+
+    Args:
+        items: Gemini が取り出した項目。
+        message: 家族の発話。
+
+    Returns:
+        発話に出てこない呼び方を除き、関係を補った項目。
+    """
+    called = next((i for i in items if i.key == "subject_called"), None)
+    if called is None:
+        return items
+    # 「夫の母」→ 義母 のように言い換えることがあるため、最後の1文字でも確かめる
+    words = [called.value, called.value[-1:], *(w for w, v in _RELATION_WORDS.items() if v == called.value)]
+    if not any(w and w in message for w in words):
+        return [i for i in items if i is not called]
+    relation = dict(_RELATIONS).get(called.value)
+    if relation is None or any(i.key == "applicant_relation" for i in items):
+        return items
+    return [*items, Extracted(key="applicant_relation", value=relation, quote=called.quote)]
+
+
 def _relation(r: _Reader) -> list[Extracted]:
     """本人の呼び方（母・父など）と、本人から見た申請者の関係を読む。"""
     m = _RELATION_RE.search(r.text)
